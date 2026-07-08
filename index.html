@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PracticePerfect | Data Analytics Interview Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B0E14;
+    --navy-panel:#141925;
+    --navy-card:#1B1F29;
+    --gold:#B8962E;
+    --gold-bright:#D9B854;
+    --green:#3DDC84;
+    --red:#FF5D5D;
+    --amber:#F5A623;
+    --text:#E8EAED;
+    --text-dim:#8A91A8;
+    --text-mid:#C5CCE0;
+    --border:#2a2d35;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'IBM Plex Sans',sans-serif;
+    background:var(--navy);
+    color:var(--text);
+    line-height:1.6;
+    padding-bottom:4rem;
+  }
+  code, .mono{font-family:'IBM Plex Mono',monospace;}
+
+  header{
+    background:linear-gradient(135deg,#1B3A6B 0%, var(--navy) 100%);
+    border-bottom:2px solid var(--gold);
+    padding:1.25rem 2rem;
+    position:sticky; top:0; z-index:100;
+  }
+  .header-content{
+    max-width:1300px; margin:0 auto;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;
+  }
+  .logo{font-size:1.5rem; font-weight:700; color:var(--gold-bright); letter-spacing:2px;}
+  .logo span{color:var(--text-dim); font-weight:400; font-size:0.85rem; display:block; letter-spacing:1px; margin-top:2px;}
+
+  .readiness-badge{
+    background:var(--navy-panel); border:2px solid var(--gold);
+    padding:0.6rem 1.25rem; border-radius:10px; min-width:220px;
+  }
+  .readiness-badge .label{font-size:0.75rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; display:flex; justify-content:space-between;}
+  .readiness-bar{width:100%; height:8px; background:#2a2d35; border-radius:10px; margin-top:0.4rem; overflow:hidden;}
+  .readiness-fill{height:100%; background:linear-gradient(90deg,var(--green),var(--gold)); transition:width .4s ease; width:0%;}
+
+  .container{max-width:1300px; margin:0 auto; padding:2rem;}
+
+  .tier-tabs, .mode-tabs, .domain-tabs{
+    display:flex; gap:0.5rem; margin-bottom:1.5rem; border-bottom:2px solid var(--border); flex-wrap:wrap;
+  }
+  .tier-tab, .mode-tab, .domain-tab{
+    padding:0.8rem 1.3rem; background:transparent; border:none; color:var(--text-dim);
+    cursor:pointer; font-size:0.95rem; font-weight:600; border-bottom:3px solid transparent;
+    transition:all .2s ease; font-family:inherit;
+  }
+  .domain-tab.active{color:var(--gold-bright); border-bottom-color:var(--gold);}
+  .tier-tab.active{color:var(--green); border-bottom-color:var(--green);}
+  .mode-tab.active{color:var(--amber); border-bottom-color:var(--amber);}
+  .tier-tab:hover, .mode-tab:hover, .domain-tab:hover{color:var(--text);}
+
+  .domain-panel{display:none;}
+  .domain-panel.active{display:block;}
+  .tier-panel{display:none;}
+  .tier-panel.active{display:block;}
+
+  .question-card{
+    background:var(--navy-card); border:2px solid var(--border); border-radius:10px;
+    padding:1.75rem; margin-bottom:1.75rem;
+  }
+  .question-head{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;
+  }
+  .question-title{font-size:1.15rem; font-weight:700; color:var(--gold-bright);}
+  .badge-row{display:flex; gap:0.5rem; align-items:center;}
+  .diff-badge{padding:0.3rem 0.8rem; border-radius:16px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;}
+  .diff-fundamentals{background:rgba(61,220,132,.15); color:var(--green); border:1px solid var(--green);}
+  .diff-intermediate{background:rgba(245,166,35,.15); color:var(--amber); border:1px solid var(--amber);}
+  .diff-advanced{background:rgba(255,93,93,.15); color:var(--red); border:1px solid var(--red);}
+
+  .mode-tabs.inline{margin-bottom:1rem; border-bottom:1px solid var(--border);}
+  .mode-content{display:none;}
+  .mode-content.active{display:block;}
+
+  .problem-box{
+    background:var(--navy-panel); border-left:4px solid var(--gold);
+    padding:1.1rem 1.3rem; border-radius:6px; margin-bottom:1.1rem;
+  }
+  .problem-box h4{color:var(--gold-bright); font-size:0.85rem; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.5rem;}
+  .problem-box p{color:var(--text-mid); font-size:0.95rem;}
+
+  .schema-box{
+    background:var(--navy-panel); border:1px solid var(--border); border-radius:6px;
+    padding:1.1rem; margin-bottom:1.1rem; overflow-x:auto;
+  }
+  .schema-box h4{color:var(--green); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.7rem;}
+  table{width:100%; border-collapse:collapse; font-family:'IBM Plex Mono',monospace; font-size:0.85rem;}
+  thead{background:#1B3A6B;}
+  th{padding:0.55rem 0.7rem; text-align:left; color:var(--gold-bright); font-weight:600; border-bottom:2px solid var(--gold);}
+  td{padding:0.55rem 0.7rem; border-bottom:1px solid var(--border); color:var(--text);}
+  tbody tr:hover{background:rgba(184,150,46,0.08);}
+
+  .scaffold-row{display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; margin-bottom:0.8rem; font-family:'IBM Plex Mono',monospace; font-size:0.9rem;}
+  .scaffold-row .fixed{color:var(--text-dim);}
+  .scaffold-row input{
+    background:var(--navy); border:1px solid var(--gold); border-radius:4px; color:var(--green);
+    font-family:inherit; font-size:0.9rem; padding:0.35rem 0.6rem; min-width:110px;
+  }
+
+  label.field-label{display:block; margin-bottom:0.5rem; color:var(--gold-bright); font-weight:600; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.5px;}
+  textarea{
+    width:100%; min-height:110px; background:var(--navy-panel); border:2px solid var(--border);
+    border-radius:6px; color:var(--text); font-family:'IBM Plex Mono',monospace; font-size:0.9rem;
+    padding:0.9rem; resize:vertical;
+  }
+  textarea:focus{outline:none; border-color:var(--gold);}
+
+  .btn-row{display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;}
+  button.action{
+    padding:0.65rem 1.3rem; border-radius:6px; font-size:0.85rem; font-weight:700;
+    cursor:pointer; text-transform:uppercase; letter-spacing:0.5px; font-family:inherit;
+    transition:all .2s ease; border:2px solid transparent;
+  }
+  .btn-submit{background:var(--gold); color:var(--navy); border-color:var(--gold);}
+  .btn-submit:hover{background:transparent; color:var(--gold);}
+  .btn-hint{background:transparent; color:var(--amber); border-color:var(--amber);}
+  .btn-hint:hover{background:var(--amber); color:var(--navy);}
+  .btn-flag{background:transparent; color:var(--red); border-color:var(--red);}
+  .btn-flag:hover{background:var(--red); color:var(--navy);}
+  .btn-reveal{background:transparent; color:var(--text-dim); border-color:var(--border);}
+  .btn-reveal:hover{color:var(--text); border-color:var(--text-dim);}
+
+  .feedback{margin-top:1.2rem; padding:1.1rem 1.3rem; border-radius:6px; display:none;}
+  .feedback.show{display:block;}
+  .feedback.accept{background:rgba(61,220,132,.1); border-left:4px solid var(--green);}
+  .feedback.deny{background:rgba(255,93,93,.1); border-left:4px solid var(--red);}
+  .feedback h5{font-size:0.9rem; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.6rem;}
+  .feedback.accept h5{color:var(--green);}
+  .feedback.deny h5{color:var(--red);}
+  .feedback p{color:var(--text-mid); font-size:0.9rem; margin-bottom:0.5rem;}
+
+  .narrative{background:var(--navy-panel); border-left:3px solid var(--gold); border-radius:4px; padding:0.9rem 1.1rem; margin-top:0.8rem;}
+  .narrative h6{color:var(--gold-bright); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.5rem;}
+  .narrative p{color:var(--text-mid); font-size:0.87rem;}
+
+  .history-toggle{color:var(--text-dim); font-size:0.82rem; margin-top:1rem; cursor:pointer; text-decoration:underline; display:inline-block;}
+  .history-list{margin-top:0.8rem; display:none;}
+  .history-list.show{display:block;}
+  .history-item{background:var(--navy-panel); border-radius:6px; padding:0.8rem 1rem; margin-bottom:0.6rem; display:flex; justify-content:space-between; gap:1rem; align-items:flex-start;}
+  .history-item .h-meta{flex:1;}
+  .history-item .h-time{font-size:0.75rem; color:var(--text-dim);}
+  .history-item .h-query{font-family:'IBM Plex Mono',monospace; font-size:0.8rem; color:var(--text); margin-top:0.4rem; white-space:pre-wrap; word-break:break-word;}
+  .h-badge{padding:0.3rem 0.7rem; border-radius:14px; font-size:0.68rem; font-weight:700; text-transform:uppercase; white-space:nowrap;}
+  .h-badge.accept{background:rgba(61,220,132,.2); color:var(--green);}
+  .h-badge.deny{background:rgba(255,93,93,.2); color:var(--red);}
+
+  .review-panel{background:var(--navy-card); border:2px solid var(--amber); border-radius:10px; padding:1.5rem; margin-bottom:2rem;}
+  .review-panel h3{color:var(--amber); margin-bottom:1rem; font-size:1rem; text-transform:uppercase; letter-spacing:0.5px;}
+  .review-item{background:var(--navy-panel); padding:1rem; border-radius:6px; margin-bottom:0.8rem; border-left:3px solid var(--amber);}
+  .review-item h5{color:var(--text); margin-bottom:0.4rem; font-size:0.95rem;}
+  .review-item .rq-query{font-family:'IBM Plex Mono',monospace; font-size:0.82rem; color:var(--text-mid); background:var(--navy); padding:0.6rem; border-radius:4px; margin-top:0.4rem;}
+  .copy-btn{margin-top:0.6rem; background:transparent; border:1px solid var(--amber); color:var(--amber); padding:0.4rem 0.8rem; border-radius:4px; font-size:0.75rem; cursor:pointer; font-family:inherit;}
+  .empty-note{color:var(--text-dim); font-size:0.9rem; font-style:italic;}
+
+  .placeholder-panel{padding:3rem 1rem; text-align:center; color:var(--text-dim);}
+  .placeholder-panel h3{color:var(--gold-bright); margin-bottom:0.8rem;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+    <div class="logo">PRACTICEPERFECT<span>Data Analytics Interview Trainer &middot; Apex Group Track</span></div>
+    <div class="readiness-badge">
+      <div class="label"><span>Readiness</span><span id="readinessPct">0%</span></div>
+      <div class="readiness-bar"><div class="readiness-fill" id="readinessFill"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="review-panel">
+    <h3>&#9873; Review Queue</h3>
+    <div id="reviewQueueList"><p class="empty-note">No questions flagged yet. Flag a question below if you get stuck even after hints.</p></div>
+  </div>
+
+  <div class="domain-tabs">
+    <button class="domain-tab active" data-domain="sql">SQL</button>
+    <button class="domain-tab" data-domain="python">Python</button>
+    <button class="domain-tab" data-domain="tableau">Tableau</button>
+    <button class="domain-tab" data-domain="powerbi">Power BI</button>
+    <button class="domain-tab" data-domain="excel">Excel</button>
+  </div>
+
+  <!-- SQL DOMAIN -->
+  <div class="domain-panel active" id="domain-sql">
+    <div class="tier-tabs">
+      <button class="tier-tab active" data-tier="fundamentals">Fundamentals</button>
+      <button class="tier-tab" data-tier="intermediate">Intermediate</button>
+      <button class="tier-tab" data-tier="advanced">Advanced</button>
+    </div>
+    <div id="sql-questions"></div>
+  </div>
+
+  <!-- OTHER DOMAINS: placeholders, coming next -->
+  <div class="domain-panel" id="domain-python">
+    <div class="placeholder-panel"><h3>Python question bank</h3><p>Coming in the next build pass — pandas cleaning, groupby, merges, rolling windows, outlier detection.</p></div>
+  </div>
+  <div class="domain-panel" id="domain-tableau">
+    <div class="placeholder-panel"><h3>Tableau question bank</h3><p>Coming in the next build pass — LOD expressions, parameters vs filters, performance tuning, storytelling.</p></div>
+  </div>
+  <div class="domain-panel" id="domain-powerbi">
+    <div class="placeholder-panel"><h3>Power BI question bank</h3><p>Coming in the next build pass — DAX, star schema, RLS, performance tuning.</p></div>
+  </div>
+  <div class="domain-panel" id="domain-excel">
+    <div class="placeholder-panel"><h3>Excel question bank</h3><p>Coming in the next build pass — XLOOKUP, pivots, SUMIFS, dynamic arrays.</p></div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   DATA: SQL QUESTION BANK (fund administration / reconciliation context)
+   Each question has: id, difficulty, title, business context (problem),
+   schema (array of tables with columns + sample rows), scaffold (for quiz mode),
+   keywords used for lightweight correctness checking, hints (escalating),
+   reference solution, and a learning narrative.
+   ============================================================ */
+const sqlQuestions = [
+  // ---------------- FUNDAMENTALS ----------------
+  {
+    id:'sql-f1', tier:'fundamentals',
+    title:'List all active investor accounts',
+    problem:"You're handed the investor_accounts table for a private equity fund. Leadership wants a quick list of every account currently marked active, so they can confirm investor onboarding is up to date.",
+    schema:[{name:'investor_accounts', cols:['account_id','investor_name','fund_id','status'],
+      rows:[['A101','Meridian Capital','F01','ACTIVE'],['A102','Northbridge LP','F01','CLOSED'],['A103','Coral Reef Trust','F02','ACTIVE']]}],
+    scaffold:{select:'*', from:'investor_accounts', extra:"WHERE status = 'ACTIVE'"},
+    keywords:['select','from','investor_accounts','where','status','active'],
+    hints:[
+      "Start with the basic shape: SELECT ... FROM investor_accounts.",
+      "You'll need a WHERE clause filtering on the status column.",
+      "The exact filter is: WHERE status = 'ACTIVE'."
+    ],
+    solution:"SELECT * FROM investor_accounts WHERE status = 'ACTIVE';",
+    narrative:"This is the bedrock pattern of every reconciliation query you'll write: SELECT the columns you need, FROM the source table, WHERE a condition narrows the rows. In fund admin work, status flags like ACTIVE/CLOSED are everywhere — investor accounts, custody positions, transaction states — so this filter pattern is one you'll reuse constantly."
+  },
+  {
+    id:'sql-f2', tier:'fundamentals',
+    title:'NAV values above a threshold',
+    problem:"The fund_nav table stores daily Net Asset Value per fund. Your manager wants to see which funds closed above $50 million NAV on the latest valuation date, to flag them for the investor newsletter.",
+    schema:[{name:'fund_nav', cols:['fund_id','valuation_date','nav_usd'],
+      rows:[['F01','2026-07-01','52000000'],['F02','2026-07-01','41000000'],['F03','2026-07-01','63500000']]}],
+    scaffold:{select:'fund_id, nav_usd', from:'fund_nav', extra:"WHERE nav_usd > 50000000"},
+    keywords:['select','from','fund_nav','where','nav_usd'],
+    hints:[
+      "SELECT the fund_id and nav_usd columns FROM fund_nav.",
+      "Filter with WHERE on the nav_usd column.",
+      "WHERE nav_usd > 50000000."
+    ],
+    solution:"SELECT fund_id, nav_usd FROM fund_nav WHERE nav_usd > 50000000;",
+    narrative:"Numeric WHERE filters like this are the backbone of threshold-based reporting — SLA breach flags, exposure limits, NAV bands. The pattern (column, comparison operator, literal value) stays identical whether you're comparing dollars, days, or percentages."
+  },
+  {
+    id:'sql-f3', tier:'fundamentals',
+    title:'Average transaction amount per account',
+    problem:"Ops wants a quick pulse check: what's the average transaction amount per account in the transactions table? This feeds a baseline for anomaly detection later.",
+    schema:[{name:'transactions', cols:['txn_id','account_id','amount'],
+      rows:[['T1','A101','12000'],['T2','A101','8000'],['T3','A102','25000']]}],
+    scaffold:{select:'account_id, AVG(amount)', from:'transactions', extra:'GROUP BY account_id'},
+    keywords:['select','from','transactions','group by','account_id','avg'],
+    hints:[
+      "You need an aggregate function — AVG() — combined with GROUP BY.",
+      "SELECT account_id, AVG(amount) FROM transactions ...",
+      "Finish with GROUP BY account_id."
+    ],
+    solution:"SELECT account_id, AVG(amount) AS avg_amount FROM transactions GROUP BY account_id;",
+    narrative:"GROUP BY is how you move from row-level data to account-level or fund-level summaries. Every aggregate report you'll build — average NAV, total exposure, transaction counts — starts from this SELECT + aggregate function + GROUP BY structure."
+  },
+  {
+    id:'sql-f4', tier:'fundamentals',
+    title:'Funds with more than 3 transactions today',
+    problem:"You need to identify high-activity funds — ones with more than 3 transactions recorded today — for the daily ops standup.",
+    schema:[{name:'transactions', cols:['txn_id','fund_id','txn_date'],
+      rows:[['T1','F01','2026-07-08'],['T2','F01','2026-07-08'],['T3','F01','2026-07-08'],['T4','F01','2026-07-08'],['T5','F02','2026-07-08']]}],
+    scaffold:{select:'fund_id, COUNT(*)', from:'transactions', extra:"WHERE txn_date = '2026-07-08' GROUP BY fund_id HAVING COUNT(*) > 3"},
+    keywords:['select','from','transactions','group by','having','count'],
+    hints:[
+      "Filter today's rows with WHERE, then GROUP BY fund_id.",
+      "COUNT(*) gives you transactions per fund.",
+      "To filter on the aggregate result itself, use HAVING COUNT(*) > 3 — not WHERE."
+    ],
+    solution:"SELECT fund_id, COUNT(*) AS txn_count FROM transactions WHERE txn_date = '2026-07-08' GROUP BY fund_id HAVING COUNT(*) > 3;",
+    narrative:"This is the classic WHERE-vs-HAVING distinction: WHERE filters raw rows before grouping; HAVING filters the grouped/aggregated result. Mixing these up is one of the most common interview mistakes — remember, you can't reference an aggregate like COUNT(*) inside WHERE."
+  },
+  {
+    id:'sql-f5', tier:'fundamentals',
+    title:'Flag reconciliation status with CASE',
+    problem:"You're building a simple report that labels each transaction as 'MATCHED' if the internal amount equals the custodian amount, otherwise 'MISMATCH'.",
+    schema:[{name:'recon', cols:['txn_id','internal_amount','custodian_amount'],
+      rows:[['T1','10000','10000'],['T2','15000','14500'],['T3','9000','9000']]}],
+    scaffold:{select:"txn_id, CASE WHEN ... END", from:'recon', extra:''},
+    keywords:['select','from','recon','case','when','then','else','end'],
+    hints:[
+      "Use a CASE WHEN ... THEN ... ELSE ... END expression in the SELECT list.",
+      "Compare internal_amount = custodian_amount inside the WHEN.",
+      "CASE WHEN internal_amount = custodian_amount THEN 'MATCHED' ELSE 'MISMATCH' END."
+    ],
+    solution:"SELECT txn_id, CASE WHEN internal_amount = custodian_amount THEN 'MATCHED' ELSE 'MISMATCH' END AS recon_status FROM recon;",
+    narrative:"CASE WHEN is your conditional-logic building block inside SQL — it's how you turn raw comparisons into readable labels. Reconciliation reporting across custody, NAV, and audit confirmation work leans on this pattern constantly."
+  },
+
+  // ---------------- INTERMEDIATE ----------------
+  {
+    id:'sql-i1', tier:'intermediate',
+    title:'Self-join to find duplicate transactions',
+    problem:"Reconciliation flagged a possible issue: duplicate entries in the transactions table — same account, same amount, same date, but different txn_id. Write a query to surface these duplicate pairs.",
+    schema:[{name:'transactions', cols:['txn_id','account_id','amount','txn_date'],
+      rows:[['T1','A101','10000','2026-07-01'],['T2','A101','10000','2026-07-01'],['T3','A102','5000','2026-07-02']]}],
+    scaffold:{select:'a.txn_id, b.txn_id', from:'transactions a JOIN transactions b', extra:'ON a.account_id = b.account_id AND a.amount = b.amount AND a.txn_date = b.txn_date AND a.txn_id < b.txn_id'},
+    keywords:['select','from','join','transactions','on','account_id','amount','txn_date','txn_id'],
+    hints:[
+      "You'll need to join the transactions table to itself — a self-join — using two aliases like a and b.",
+      "Join ON matching account_id, amount, and txn_date between a and b.",
+      "Add a.txn_id < b.txn_id to the ON clause so each duplicate pair only shows once, instead of twice."
+    ],
+    solution:"SELECT a.txn_id AS txn_1, b.txn_id AS txn_2, a.account_id, a.amount, a.txn_date\nFROM transactions a\nJOIN transactions b\n  ON a.account_id = b.account_id\n AND a.amount = b.amount\n AND a.txn_date = b.txn_date\n AND a.txn_id < b.txn_id;",
+    narrative:"Self-joins are the workhorse of reconciliation SQL — any time you're comparing rows within the same table (duplicates, hierarchies, sequential events), you alias the table twice and join it to itself. The a.txn_id < b.txn_id trick is what prevents each pair from appearing twice and matching a row to itself."
+  },
+  {
+    id:'sql-i2', tier:'intermediate',
+    title:'Join custody positions to NAV records',
+    problem:"You need a combined view: for each fund, show the custody position value alongside the fund's reported NAV, so ops can spot funds where the two don't align. Include funds even if a NAV row is missing.",
+    schema:[
+      {name:'custody_positions', cols:['fund_id','position_value'], rows:[['F01','52000000'],['F02','41000000'],['F04','12000000']]},
+      {name:'fund_nav', cols:['fund_id','nav_usd'], rows:[['F01','52000000'],['F02','40500000']]}
+    ],
+    scaffold:{select:'c.fund_id, c.position_value, n.nav_usd', from:'custody_positions c LEFT JOIN fund_nav n', extra:'ON c.fund_id = n.fund_id'},
+    keywords:['select','from','left join','custody_positions','fund_nav','on','fund_id'],
+    hints:[
+      "Because you must keep funds even without a matching NAV row, this calls for a LEFT JOIN, not an inner join.",
+      "LEFT JOIN fund_nav n ON c.fund_id = n.fund_id, starting FROM custody_positions.",
+      "Select c.fund_id, c.position_value, n.nav_usd — the NAV column will show NULL where there's no match, which is expected."
+    ],
+    solution:"SELECT c.fund_id, c.position_value, n.nav_usd\nFROM custody_positions c\nLEFT JOIN fund_nav n ON c.fund_id = n.fund_id;",
+    narrative:"LEFT JOIN is the go-to when you need every row from your 'primary' table (here, custody positions) regardless of whether a match exists elsewhere. Fund F04 shows up with a NULL nav_usd — that NULL is itself the signal that NAV reporting is missing, which is exactly the kind of gap this query is designed to surface."
+  },
+  {
+    id:'sql-i3', tier:'intermediate',
+    title:'Subquery to find above-average NAV funds',
+    problem:"Which funds have a NAV higher than the average NAV across all funds? Leadership wants this for a quarterly performance highlight.",
+    schema:[{name:'fund_nav', cols:['fund_id','nav_usd'], rows:[['F01','52000000'],['F02','41000000'],['F03','63000000']]}],
+    scaffold:{select:'fund_id, nav_usd', from:'fund_nav', extra:'WHERE nav_usd > (SELECT AVG(nav_usd) FROM fund_nav)'},
+    keywords:['select','from','fund_nav','where','subquery','avg'],
+    hints:[
+      "You'll need a subquery inside the WHERE clause to compute the overall average.",
+      "The subquery is: (SELECT AVG(nav_usd) FROM fund_nav).",
+      "WHERE nav_usd > (SELECT AVG(nav_usd) FROM fund_nav)."
+    ],
+    solution:"SELECT fund_id, nav_usd FROM fund_nav WHERE nav_usd > (SELECT AVG(nav_usd) FROM fund_nav);",
+    narrative:"A subquery in the WHERE clause lets you compare each row against a computed aggregate — here, the fund's own NAV against the average of all funds. This 'row vs. aggregate' pattern shows up constantly: above-average exposure, below-benchmark performance, outlier detection."
+  },
+  {
+    id:'sql-i4', tier:'intermediate',
+    title:'CTE to stage a reconciliation variance report',
+    problem:"Build a variance report showing, per transaction, the difference between internal_amount and custodian_amount, but only for transactions where that variance exceeds $500. Use a CTE to keep the logic readable.",
+    schema:[{name:'recon', cols:['txn_id','internal_amount','custodian_amount'],
+      rows:[['T1','10000','10000'],['T2','15600','15000'],['T3','9000','9000']]}],
+    scaffold:{select:'', from:'', extra:''},
+    keywords:['with','as','select','from','recon','variance','where'],
+    hints:[
+      "Start with a WITH clause to define a CTE that computes the variance column.",
+      "WITH variance_calc AS (SELECT txn_id, internal_amount, custodian_amount, internal_amount - custodian_amount AS variance FROM recon)",
+      "Then SELECT * FROM variance_calc WHERE ABS(variance) > 500."
+    ],
+    solution:"WITH variance_calc AS (\n  SELECT txn_id, internal_amount, custodian_amount,\n         (internal_amount - custodian_amount) AS variance\n  FROM recon\n)\nSELECT * FROM variance_calc WHERE ABS(variance) > 500;",
+    narrative:"CTEs (WITH clauses) let you name and stage an intermediate calculation before filtering or joining on it, which is exactly what a subquery does — but far more readable, especially once you start chaining multiple steps. In real reconciliation work, breaking a query into named stages like this makes it far easier for a colleague (or future you) to follow the logic."
+  },
+  {
+    id:'sql-i5', tier:'intermediate',
+    title:'Month-over-month transaction count by fund',
+    problem:"Show total transaction count per fund per month, so you can track activity trends over time.",
+    schema:[{name:'transactions', cols:['txn_id','fund_id','txn_date'],
+      rows:[['T1','F01','2026-05-15'],['T2','F01','2026-06-02'],['T3','F01','2026-06-20'],['T4','F02','2026-06-10']]}],
+    scaffold:{select:"fund_id, DATE_TRUNC('month', txn_date), COUNT(*)", from:'transactions', extra:"GROUP BY fund_id, DATE_TRUNC('month', txn_date)"},
+    keywords:['select','from','transactions','group by','date_trunc','count'],
+    hints:[
+      "You'll need to truncate txn_date down to the month level — DATE_TRUNC('month', txn_date) is the standard function.",
+      "GROUP BY both fund_id and the truncated month.",
+      "SELECT fund_id, DATE_TRUNC('month', txn_date) AS txn_month, COUNT(*) FROM transactions GROUP BY fund_id, DATE_TRUNC('month', txn_date);"
+    ],
+    solution:"SELECT fund_id, DATE_TRUNC('month', txn_date) AS txn_month, COUNT(*) AS txn_count\nFROM transactions\nGROUP BY fund_id, DATE_TRUNC('month', txn_date)\nORDER BY fund_id, txn_month;",
+    narrative:"Date-truncation plus GROUP BY is the standard recipe for any month-over-month or day-over-day trend report. Note that DATE_TRUNC syntax is Postgres-flavored — MySQL would use DATE_FORMAT(txn_date, '%Y-%m-01') instead, so always check which SQL dialect an interviewer is expecting."
+  },
+
+  // ---------------- ADVANCED ----------------
+  {
+    id:'sql-a1', tier:'advanced',
+    title:'Running NAV total with a window function',
+    problem:"Produce a running (cumulative) total of NAV contributions per fund, ordered by valuation date, without collapsing the individual rows the way GROUP BY would.",
+    schema:[{name:'fund_nav', cols:['fund_id','valuation_date','nav_change'],
+      rows:[['F01','2026-06-01','2000000'],['F01','2026-06-08','1500000'],['F01','2026-06-15','-500000']]}],
+    scaffold:{select:'fund_id, valuation_date, nav_change, SUM(nav_change) OVER (...)', from:'fund_nav', extra:''},
+    keywords:['select','from','fund_nav','sum','over','partition by','order by'],
+    hints:[
+      "You need a window function, not GROUP BY, since you want to keep every row while adding a cumulative column.",
+      "Use SUM(nav_change) OVER (PARTITION BY fund_id ORDER BY valuation_date) to get a running total per fund.",
+      "Full form: SELECT fund_id, valuation_date, nav_change, SUM(nav_change) OVER (PARTITION BY fund_id ORDER BY valuation_date) AS running_total FROM fund_nav;"
+    ],
+    solution:"SELECT fund_id, valuation_date, nav_change,\n       SUM(nav_change) OVER (PARTITION BY fund_id ORDER BY valuation_date) AS running_total\nFROM fund_nav;",
+    narrative:"This is the key difference between GROUP BY and window functions: GROUP BY collapses rows into one per group, while OVER() computes an aggregate per row while keeping every row visible. PARTITION BY resets the calculation per fund, and ORDER BY inside OVER() is what makes it 'running' rather than a flat total."
+  },
+  {
+    id:'sql-a2', tier:'advanced',
+    title:'Rank funds by NAV within each region using RANK()',
+    problem:"For each region, rank funds by NAV descending, so leadership can see the top performer per region at a glance.",
+    schema:[{name:'fund_nav', cols:['fund_id','region','nav_usd'],
+      rows:[['F01','APAC','52000000'],['F02','APAC','61000000'],['F03','EMEA','44000000']]}],
+    scaffold:{select:'fund_id, region, nav_usd, RANK() OVER (...)', from:'fund_nav', extra:''},
+    keywords:['select','from','fund_nav','rank','over','partition by','order by','desc'],
+    hints:[
+      "RANK() OVER (...) is the function you need, partitioned by region.",
+      "PARTITION BY region ORDER BY nav_usd DESC gives you the ranking you want, restarting for each region.",
+      "SELECT fund_id, region, nav_usd, RANK() OVER (PARTITION BY region ORDER BY nav_usd DESC) AS nav_rank FROM fund_nav;"
+    ],
+    solution:"SELECT fund_id, region, nav_usd,\n       RANK() OVER (PARTITION BY region ORDER BY nav_usd DESC) AS nav_rank\nFROM fund_nav;",
+    narrative:"RANK() (and its cousins DENSE_RANK and ROW_NUMBER) are the interview favorites for 'top N per group' questions. RANK() leaves gaps after ties (1,1,3), DENSE_RANK doesn't (1,1,2), and ROW_NUMBER never ties at all — knowing which one an interviewer wants often depends on how they phrase the tie-breaking requirement."
+  },
+  {
+    id:'sql-a3', tier:'advanced',
+    title:'LAG() to compute day-over-day NAV variance',
+    problem:"For each fund, compute the change in NAV compared to the previous valuation date, so anomalies (large swings) can be flagged automatically.",
+    schema:[{name:'fund_nav', cols:['fund_id','valuation_date','nav_usd'],
+      rows:[['F01','2026-07-01','52000000'],['F01','2026-07-02','53200000'],['F01','2026-07-03','48000000']]}],
+    scaffold:{select:'fund_id, valuation_date, nav_usd, nav_usd - LAG(nav_usd) OVER (...)', from:'fund_nav', extra:''},
+    keywords:['select','from','fund_nav','lag','over','partition by','order by'],
+    hints:[
+      "LAG(nav_usd) OVER (...) pulls the previous row's NAV value into the current row so you can subtract.",
+      "Partition by fund_id and order by valuation_date so the 'previous' row is the prior day for that same fund.",
+      "SELECT fund_id, valuation_date, nav_usd, nav_usd - LAG(nav_usd) OVER (PARTITION BY fund_id ORDER BY valuation_date) AS day_over_day_change FROM fund_nav;"
+    ],
+    solution:"SELECT fund_id, valuation_date, nav_usd,\n       nav_usd - LAG(nav_usd) OVER (PARTITION BY fund_id ORDER BY valuation_date) AS day_over_day_change\nFROM fund_nav;",
+    narrative:"LAG() (and LEAD() for looking forward) is the standard tool for period-over-period comparisons — NAV swings, transaction amount changes, price movements. The first row per fund will show NULL for the change, since there's no prior row to compare against — that's expected, not a bug."
+  },
+  {
+    id:'sql-a4', tier:'advanced',
+    title:'CTE + window function: flag top variance transactions per account',
+    problem:"For each account, find the single transaction with the largest absolute variance between internal_amount and custodian_amount. Combine a CTE (to compute variance) with ROW_NUMBER() (to pick the top one per account).",
+    schema:[{name:'recon', cols:['txn_id','account_id','internal_amount','custodian_amount'],
+      rows:[['T1','A101','10000','10000'],['T2','A101','15600','15000'],['T3','A102','9000','9450']]}],
+    scaffold:{select:'', from:'', extra:''},
+    keywords:['with','as','select','from','row_number','over','partition by','order by','where'],
+    hints:[
+      "Step 1: build a CTE that computes ABS(internal_amount - custodian_amount) as variance for every row.",
+      "Step 2: in the outer query, use ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY variance DESC) to rank rows within each account.",
+      "Step 3: wrap it up with WHERE row_num = 1 to keep only the top variance per account."
+    ],
+    solution:"WITH variance_calc AS (\n  SELECT txn_id, account_id,\n         ABS(internal_amount - custodian_amount) AS variance\n  FROM recon\n),\nranked AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY variance DESC) AS row_num\n  FROM variance_calc\n)\nSELECT txn_id, account_id, variance FROM ranked WHERE row_num = 1;",
+    narrative:"This combines two patterns you've already learned — CTEs for staging logic, and window functions for per-group ranking — into a single multi-step query. This layered approach (stage → rank → filter) is exactly how real analyst-level SQL gets written, and it's a strong signal in interviews that you can decompose a complex ask into clean steps rather than writing one unreadable nested query."
+  },
+  {
+    id:'sql-a5', tier:'advanced',
+    title:'NULL-safe reconciliation match with COALESCE',
+    problem:"Some rows in the recon table have NULL custodian_amount (meaning custodian data hasn't loaded yet). Write a query that treats NULL custodian_amount as 0 for comparison purposes, and flags anything where internal_amount differs from that NULL-safe custodian value.",
+    schema:[{name:'recon', cols:['txn_id','internal_amount','custodian_amount'],
+      rows:[['T1','10000','10000'],['T2','5000',null],['T3','7000','7000']]}],
+    scaffold:{select:'txn_id, internal_amount, custodian_amount', from:'recon', extra:'WHERE internal_amount <> COALESCE(custodian_amount, 0)'},
+    keywords:['select','from','recon','coalesce','where'],
+    hints:[
+      "NULL doesn't behave like a normal value in comparisons — internal_amount <> NULL will never evaluate true. You need COALESCE to substitute a default.",
+      "COALESCE(custodian_amount, 0) returns custodian_amount if it exists, or 0 if it's NULL.",
+      "WHERE internal_amount <> COALESCE(custodian_amount, 0)."
+    ],
+    solution:"SELECT txn_id, internal_amount, custodian_amount\nFROM recon\nWHERE internal_amount <> COALESCE(custodian_amount, 0);",
+    narrative:"NULL handling trips up even experienced analysts because NULL isn't 'false' or 'zero' — it's 'unknown', and any direct comparison against NULL returns NULL (which is treated as not-true). COALESCE is your standard tool for supplying a fallback value so comparisons behave predictably. In reconciliation data specifically, NULLs almost always mean 'not yet loaded' rather than 'zero', so always ask which interpretation applies before writing the fix."
+  }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  attempts: JSON.parse(localStorage.getItem('pp_attempts') || '{}'),   // { qid: [{query,result,time}] }
+  flagged: JSON.parse(localStorage.getItem('pp_flagged') || '{}'),     // { qid: {query, time} }
+  mastered: JSON.parse(localStorage.getItem('pp_mastered') || '{}'),   // { qid: true }
+  wrongCount: JSON.parse(localStorage.getItem('pp_wrong') || '{}')     // { qid: n }
+};
+
+function saveState(){
+  localStorage.setItem('pp_attempts', JSON.stringify(state.attempts));
+  localStorage.setItem('pp_flagged', JSON.stringify(state.flagged));
+  localStorage.setItem('pp_mastered', JSON.stringify(state.mastered));
+  localStorage.setItem('pp_wrong', JSON.stringify(state.wrongCount));
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+function renderSchema(schemaArr){
+  return schemaArr.map(t => {
+    const rows = t.rows.map(r => '<tr>' + r.map(c => `<td>${c === null ? '<em style="color:#8A91A8">NULL</em>' : c}</td>`).join('') + '</tr>').join('');
+    return `<div class="schema-box"><h4>Table: ${t.name}</h4>
+      <table><thead><tr>${t.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+    </div>`;
+  }).join('');
+}
+
+function renderQuestionCard(q){
+  const diffClass = 'diff-' + q.tier;
+  const diffLabel = q.tier.charAt(0).toUpperCase() + q.tier.slice(1);
+  const isMastered = state.mastered[q.id];
+  return `
+  <div class="question-card" id="card-${q.id}">
+    <div class="question-head">
+      <div class="question-title">${q.title} ${isMastered ? '<span style="color:#3DDC84;font-size:0.8rem;">&#10003; Mastered</span>' : ''}</div>
+      <div class="badge-row"><span class="diff-badge ${diffClass}">${diffLabel}</span></div>
+    </div>
+
+    <div class="mode-tabs inline">
+      <button class="mode-tab active" onclick="switchMode('${q.id}','assessment')">Assessment</button>
+      <button class="mode-tab" onclick="switchMode('${q.id}','quiz')">Quiz (Scaffolded)</button>
+    </div>
+
+    <div class="mode-content active" id="${q.id}-assessment">
+      <div class="problem-box"><h4>Scenario</h4><p>${q.problem}</p></div>
+      ${renderSchema(q.schema)}
+      <div class="query-input-section">
+        <label class="field-label">Your SQL Query</label>
+        <textarea id="${q.id}-a-input" placeholder="SELECT ..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="action btn-submit" onclick="submitAnswer('${q.id}','assessment')">Submit</button>
+        <button class="action btn-hint" onclick="showHint('${q.id}')">Hint</button>
+        <button class="action btn-flag" onclick="flagQuestion('${q.id}')">Flag for Review</button>
+      </div>
+      <div class="feedback" id="${q.id}-a-feedback"></div>
+      <span class="history-toggle" onclick="toggleHistory('${q.id}')">View answer history &darr;</span>
+      <div class="history-list" id="${q.id}-history"></div>
+    </div>
+
+    <div class="mode-content" id="${q.id}-quiz">
+      <div class="problem-box"><h4>Scenario</h4><p>${q.problem}</p></div>
+      ${renderSchema(q.schema)}
+      <div class="scaffold-row">
+        <span class="fixed">SELECT</span> <input type="text" id="${q.id}-q-select" placeholder="columns...">
+        <span class="fixed">FROM</span> <input type="text" id="${q.id}-q-from" placeholder="table...">
+      </div>
+      <div class="query-input-section">
+        <label class="field-label">Complete the rest of the query (WHERE / GROUP BY / JOIN / etc.)</label>
+        <textarea id="${q.id}-q-input" placeholder="WHERE ... / additional clauses"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="action btn-submit" onclick="submitAnswer('${q.id}','quiz')">Submit</button>
+        <button class="action btn-reveal" onclick="revealSolution('${q.id}')">Reveal Solution</button>
+      </div>
+      <div class="feedback" id="${q.id}-q-feedback"></div>
+    </div>
+  </div>`;
+}
+
+function renderAll(){
+  const container = document.getElementById('sql-questions');
+  const tier = document.querySelector('.tier-tab.active').dataset.tier;
+  const filtered = sqlQuestions.filter(q => q.tier === tier);
+  container.innerHTML = filtered.map(renderQuestionCard).join('');
+  updateReadiness();
+  renderReviewQueue();
+}
+
+/* ============================================================
+   INTERACTIONS
+   ============================================================ */
+function switchMode(qid, mode){
+  document.getElementById(`${qid}-assessment`).classList.toggle('active', mode==='assessment');
+  document.getElementById(`${qid}-quiz`).classList.toggle('active', mode==='quiz');
+  const card = document.getElementById(`card-${qid}`);
+  card.querySelectorAll('.mode-tab').forEach((btn,i)=>{
+    btn.classList.toggle('active', (i===0 && mode==='assessment') || (i===1 && mode==='quiz'));
+  });
+}
+
+function checkKeywords(text, keywords){
+  const lower = text.toLowerCase();
+  const hits = keywords.filter(k => lower.includes(k.toLowerCase()));
+  return hits.length / keywords.length;
+}
+
+function submitAnswer(qid, mode){
+  const q = sqlQuestions.find(x=>x.id===qid);
+  let query;
+  if(mode==='assessment'){
+    query = document.getElementById(`${qid}-a-input`).value.trim();
+  } else {
+    const sel = document.getElementById(`${qid}-q-select`).value.trim();
+    const from = document.getElementById(`${qid}-q-from`).value.trim();
+    const rest = document.getElementById(`${qid}-q-input`).value.trim();
+    query = `SELECT ${sel} FROM ${from} ${rest}`;
+  }
+  if(!query || query.replace(/SELECT|FROM/gi,'').trim()===''){
+    alert('Write a query before submitting.');
+    return;
+  }
+  const score = checkKeywords(query, q.keywords);
+  const correct = score >= 0.7;
+  const fbId = mode==='assessment' ? `${qid}-a-feedback` : `${qid}-q-feedback`;
+  const fbEl = document.getElementById(fbId);
+
+  // record attempt
+  if(!state.attempts[qid]) state.attempts[qid] = [];
+  state.attempts[qid].push({query, correct, time:new Date().toLocaleString(), mode});
+  if(!state.wrongCount[qid]) state.wrongCount[qid]=0;
+
+  if(correct){
+    state.mastered[qid]=true;
+    state.wrongCount[qid]=0;
+    fbEl.className='feedback accept show';
+    fbEl.innerHTML = `<h5>&#10003; Accepted</h5>
+      <p>Your query matches the reference approach for this scenario.</p>
+      <div class="narrative"><h6>Why this works</h6><p>${q.narrative}</p></div>
+      <div class="narrative"><h6>Reference solution</h6><p style="font-family:'IBM Plex Mono',monospace; white-space:pre-wrap;">${q.solution}</p></div>`;
+  } else {
+    state.wrongCount[qid]++;
+    const hintIdx = Math.min(state.wrongCount[qid]-1, q.hints.length-1);
+    if(state.wrongCount[qid] >= 4){
+      fbEl.className='feedback deny show';
+      fbEl.innerHTML = `<h5>&#10007; Not quite — full solution revealed</h5>
+        <p>You've had a few attempts, so here's the complete reference solution:</p>
+        <div class="narrative"><h6>Reference solution</h6><p style="font-family:'IBM Plex Mono',monospace; white-space:pre-wrap;">${q.solution}</p></div>
+        <div class="narrative"><h6>Why this works</h6><p>${q.narrative}</p></div>`;
+    } else {
+      fbEl.className='feedback deny show';
+      fbEl.innerHTML = `<h5>&#10007; Not quite yet (attempt ${state.wrongCount[qid]} of 4)</h5>
+        <p>Hint: ${q.hints[hintIdx]}</p>`;
+    }
+  }
+  saveState();
+  if(mode==='assessment') renderHistory(qid);
+  updateReadiness();
+}
+
+function showHint(qid){
+  const q = sqlQuestions.find(x=>x.id===qid);
+  const idx = Math.min(state.wrongCount[qid]||0, q.hints.length-1);
+  alert('Hint: ' + q.hints[idx]);
+}
+
+function revealSolution(qid){
+  const q = sqlQuestions.find(x=>x.id===qid);
+  const fbEl = document.getElementById(`${qid}-q-feedback`);
+  fbEl.className='feedback deny show';
+  fbEl.innerHTML = `<h5>Solution revealed</h5>
+    <div class="narrative"><h6>Reference solution</h6><p style="font-family:'IBM Plex Mono',monospace; white-space:pre-wrap;">${q.solution}</p></div>
+    <div class="narrative"><h6>Why this works</h6><p>${q.narrative}</p></div>`;
+}
+
+function flagQuestion(qid){
+  const q = sqlQuestions.find(x=>x.id===qid);
+  const query = document.getElementById(`${qid}-a-input`).value.trim();
+  state.flagged[qid] = {title:q.title, query, time:new Date().toLocaleString()};
+  saveState();
+  renderReviewQueue();
+  alert('Flagged for review. See the Review Queue panel at the top of the page.');
+}
+
+function toggleHistory(qid){
+  const el = document.getElementById(`${qid}-history`);
+  el.classList.toggle('show');
+  if(el.classList.contains('show')) renderHistory(qid);
+}
+
+function renderHistory(qid){
+  const el = document.getElementById(`${qid}-history`);
+  const attempts = state.attempts[qid] || [];
+  if(attempts.length===0){
+    el.innerHTML = '<p class="empty-note">No attempts yet.</p>';
+    return;
+  }
+  el.innerHTML = attempts.slice().reverse().map(a => `
+    <div class="history-item">
+      <div class="h-meta">
+        <div class="h-time">${a.time} &middot; ${a.mode}</div>
+        <div class="h-query">${a.query}</div>
+      </div>
+      <span class="h-badge ${a.correct?'accept':'deny'}">${a.correct?'Accept':'Deny'}</span>
+    </div>`).join('');
+}
+
+function renderReviewQueue(){
+  const el = document.getElementById('reviewQueueList');
+  const keys = Object.keys(state.flagged);
+  if(keys.length===0){
+    el.innerHTML = '<p class="empty-note">No questions flagged yet. Flag a question below if you get stuck even after hints.</p>';
+    return;
+  }
+  el.innerHTML = keys.map(qid => {
+    const f = state.flagged[qid];
+    return `<div class="review-item">
+      <h5>${f.title}</h5>
+      <div class="rq-query">${f.query || '(no query entered)'}</div>
+      <div style="font-size:0.75rem;color:#8A91A8;margin-top:0.3rem;">Flagged ${f.time}</div>
+      <button class="copy-btn" onclick="copyFlagged('${qid}')">Copy for mentor chat</button>
+    </div>`;
+  }).join('');
+}
+
+function copyFlagged(qid){
+  const f = state.flagged[qid];
+  const text = `Question: ${f.title}\nMy answer: ${f.query}\n\nCan you help me understand where I'm going wrong?`;
+  navigator.clipboard.writeText(text).then(()=> alert('Copied — paste this into a chat with Claude for mentoring.'));
+}
+
+function updateReadiness(){
+  const total = sqlQuestions.length;
+  const masteredCount = Object.keys(state.mastered).filter(k=>sqlQuestions.some(q=>q.id===k)).length;
+  const pct = total ? Math.round((masteredCount/total)*100) : 0;
+  document.getElementById('readinessPct').textContent = pct + '%';
+  document.getElementById('readinessFill').style.width = pct + '%';
+}
+
+/* ============================================================
+   NAV / TABS
+   ============================================================ */
+document.querySelectorAll('.domain-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.domain-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.domain-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('domain-'+btn.dataset.domain).classList.add('active');
+  });
+});
+
+document.querySelectorAll('.tier-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tier-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAll();
+  });
+});
+
+/* INIT */
+renderAll();
+</script>
+</body>
+</html>
